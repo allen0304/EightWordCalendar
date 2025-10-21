@@ -39,7 +39,7 @@ let lunarInfo = [
     0x0d520]                                                                            //2100
 
 let 節氣表 = [
-    "立春", "雨水", "驚蟄", "春分", "清明", "驚蟄",
+    "立春", "雨水", "驚蟄", "春分", "清明", "穀雨",
     "立夏", "小滿", "芒種", "夏至", "小暑", "大暑",
     "立秋", "處暑", "白露", "秋分", "寒露", "霜降",
     "立冬", "小雪", "大雪", "冬至", "小寒", "大寒"]
@@ -274,6 +274,12 @@ struct EWCalendar {
         year = gregorianCalendar.component(NSCalendarUnit.Year, fromDate: theDate)
         month = gregorianCalendar.component(NSCalendarUnit.Month, fromDate: theDate)
         day = gregorianCalendar.component(NSCalendarUnit.Day, fromDate: theDate)
+
+        // Validate year range for lunar calendar data
+        if year < 1900 || year > 2100 {
+            print("Warning: Year \(year) is outside the supported range (1900-2100). Lunar data may be inaccurate.")
+        }
+
         solarTerms = computeSolarTerm(month)
     }
     
@@ -288,21 +294,29 @@ struct EWCalendar {
             if index == 0 {
                 index = 9
             } else {
-                index--
+                index -= 1
             }
-            
+
         } else if month == 2 {
             let calendarUnit = NSCalendarUnit.Minute
-            let dateCompare: NSComparisonResult = gregorianCalendar.compareDate(theDate, toDate: solarTerms[0].termDate, toUnitGranularity: calendarUnit)
-            if  dateCompare == .OrderedAscending {
-                if index == 0 {
-                    index = 9
-                } else {
-                    index--
+            // Safely access solarTerms array
+            if solarTerms.count > 0 {
+                let dateCompare: NSComparisonResult = gregorianCalendar.compareDate(theDate, toDate: solarTerms[0].termDate, toUnitGranularity: calendarUnit)
+                if  dateCompare == .OrderedAscending {
+                    if index == 0 {
+                        index = 9
+                    } else {
+                        index -= 1
+                    }
                 }
             }
         }
-        return 天干(rawValue: index)!
+
+        guard let result = 天干(rawValue: index) else {
+            print("Error: Invalid 天干 index: \(index)")
+            return .甲  // Return default value
+        }
+        return result
     }
     
     var 年支: 地支 {
@@ -311,20 +325,28 @@ struct EWCalendar {
             if index == 0 {
                 index = 11
             } else {
-                index--
+                index -= 1
             }
         } else if month == 2 {
             let calendarUnit = NSCalendarUnit.Minute
-            let dateCompare: NSComparisonResult = gregorianCalendar.compareDate(theDate, toDate: solarTerms[0].termDate, toUnitGranularity: calendarUnit)
-            if  dateCompare == .OrderedAscending {
-                if index == 0 {
-                    index = 11
-                } else {
-                    index--
+            // Safely access solarTerms array
+            if solarTerms.count > 0 {
+                let dateCompare: NSComparisonResult = gregorianCalendar.compareDate(theDate, toDate: solarTerms[0].termDate, toUnitGranularity: calendarUnit)
+                if  dateCompare == .OrderedAscending {
+                    if index == 0 {
+                        index = 11
+                    } else {
+                        index -= 1
+                    }
                 }
             }
         }
-        return 地支(rawValue: index)!
+
+        guard let result = 地支(rawValue: index) else {
+            print("Error: Invalid 地支 index: \(index)")
+            return .子  // Return default value
+        }
+        return result
     }
     
     var 生肖: String {
@@ -339,44 +361,80 @@ struct EWCalendar {
             monthIndex += 12
         }
         let index = (yearIndex * 2 + monthIndex) % 10
-        return 天干(rawValue: index)!
+
+        guard let result = 天干(rawValue: index) else {
+            print("Error: Invalid 天干 index: \(index)")
+            return .甲  // Return default value
+        }
+        return result
     }
     
     // 以節氣轉換為準
     var 月支: 地支 {
         var index: Int = month % 12
         let calendarUnit = NSCalendarUnit.Minute
-        let dateCompare: NSComparisonResult = gregorianCalendar.compareDate(theDate, toDate: solarTerms[0].termDate, toUnitGranularity: calendarUnit)
-        if  dateCompare == .OrderedAscending {
-            if index == 0 {
-                index = 11
-            } else {
-                index--
+
+        // Safely access solarTerms array
+        if solarTerms.count > 0 {
+            let dateCompare: NSComparisonResult = gregorianCalendar.compareDate(theDate, toDate: solarTerms[0].termDate, toUnitGranularity: calendarUnit)
+            if  dateCompare == .OrderedAscending {
+                if index == 0 {
+                    index = 11
+                } else {
+                    index -= 1
+                }
             }
         }
-        return 地支(rawValue: index)!
+
+        guard let result = 地支(rawValue: index) else {
+            print("Error: Invalid 地支 index: \(index)")
+            return .子  // Return default value
+        }
+        return result
     }
     
     var 日干: 天干 {
         let start = "1921-01-01"    // 甲子日起算
         fmt.calendar = gregorianCalendar
         fmt.dateFormat = "yyyy-MM-dd"
-        let startDate = fmt.dateFromString(start)
+
+        guard let startDate = fmt.dateFromString(start) else {
+            print("Error: Could not parse start date for 日干 calculation")
+            return .甲  // Return default value
+        }
+
         let calendarUnit = NSCalendarUnit.Day
-        let comps = gregorianCalendar.components(calendarUnit, fromDate: startDate!, toDate: theDate, options: [])
+        let comps = gregorianCalendar.components(calendarUnit, fromDate: startDate, toDate: theDate, options: [])
         let index = comps.day % 10
-        return 天干(rawValue: index)!
+
+        guard let result = 天干(rawValue: index) else {
+            print("Error: Invalid 天干 index: \(index)")
+            return .甲  // Return default value
+        }
+
+        return result
     }
     
     var 日支: 地支 {
         let start = "1921-01-01"  // 甲子日起算
         fmt.calendar = gregorianCalendar
         fmt.dateFormat = "yyyy-MM-dd"
-        let startDate = fmt.dateFromString(start)
+
+        guard let startDate = fmt.dateFromString(start) else {
+            print("Error: Could not parse start date for 日支 calculation")
+            return .子  // Return default value
+        }
+
         let calendarUnit = NSCalendarUnit.Day
-        let comps = gregorianCalendar.components(calendarUnit, fromDate: startDate!, toDate: theDate, options: [])
+        let comps = gregorianCalendar.components(calendarUnit, fromDate: startDate, toDate: theDate, options: [])
         let index = comps.day % 12
-        return 地支(rawValue: index)!
+
+        guard let result = 地支(rawValue: index) else {
+            print("Error: Invalid 地支 index: \(index)")
+            return .子  // Return default value
+        }
+
+        return result
     }
     
     // 採子正(0時)換日法，從日干轉換
@@ -384,14 +442,24 @@ struct EWCalendar {
         let dayIndex = 日干.rawValue % 5  //find(天干表, 日干)! % 5
         let hourIndex = 時支.rawValue
         let index: Int = ((dayIndex * 2) + hourIndex) % 10
-        return 天干(rawValue: index)!
+
+        guard let result = 天干(rawValue: index) else {
+            print("Error: Invalid 天干 index: \(index)")
+            return .甲  // Return default value
+        }
+        return result
     }
     
     var 時支: 地支 {
         let calendarUnit = NSCalendarUnit.Hour
         let hour = gregorianCalendar.component(calendarUnit, fromDate: theDate)
         let index: Int = ((hour == 23 ? 0 : hour) + 1) / 2
-        return 地支(rawValue: index)!
+
+        guard let result = 地支(rawValue: index) else {
+            print("Error: Invalid 地支 index: \(index)")
+            return .子  // Return default value
+        }
+        return result
     }
     
     // 十神
@@ -442,16 +510,31 @@ struct EWCalendar {
     
     // 返回該年月的天數
     func monthDays(year y: Int, month m: Int) -> Int {
+        // Validate year is within lunarInfo bounds
+        guard y >= 1900 && y <= 2100 else {
+            print("Error: Year \(y) is out of bounds (1900-2100)")
+            return 29  // Return default value
+        }
         return  (((lunarInfo[y - 1900] & (0x10000 >> m)) != 0) ? 30 : 29)
     }
     
     // 該年閏月
     func doubleMonth(year y: Int) -> Int {
+        // Validate year is within lunarInfo bounds
+        guard y >= 1900 && y <= 2100 else {
+            print("Error: Year \(y) is out of bounds (1900-2100)")
+            return 0  // Return no leap month
+        }
         return (lunarInfo[y - 1900] & 0xf)
     }
     
     // 該年閏月天數
     func doubleMonthDays(year y: Int) -> Int {
+        // Validate year is within lunarInfo bounds
+        guard y >= 1900 && y <= 2100 else {
+            print("Error: Year \(y) is out of bounds (1900-2100)")
+            return 0
+        }
         if doubleMonth(year: y) != 0 {
             return  (((lunarInfo[y - 1900] & 0x10000) != 0) ? 30 : 29)
         } else {
@@ -462,7 +545,7 @@ struct EWCalendar {
     // 計算當月節氣日期
     private func computeSolarTerm(month: Int) -> [SolarTerm] {
         var aArray = [SolarTerm]()
-        for var n = (month * 2 - 1); n <= month * 2; n++ {
+        for n in (month * 2 - 1)...(month * 2) {
             let termDays = term(year, n: n, pd: true)
             let mdays = antiDayDifference(year, d: Int(termDays))
             let termDay: Int = mdays % 100
@@ -476,12 +559,24 @@ struct EWCalendar {
             dateComponents.hour = hour
             dateComponents.minute = minute
             
-            let termDate = gregorianCalendar.dateFromComponents(dateComponents)
-            
-            if n < 3 {
-                aArray.append(SolarTerm(termName: 節氣表[n + 21], termDate: termDate!))
+            // Safely create termDate and access 節氣表 array with bounds checking
+            if let termDate = gregorianCalendar.dateFromComponents(dateComponents) {
+                var termNameIndex = 0
+                if n < 3 {
+                    termNameIndex = n + 21
+                } else {
+                    termNameIndex = n - 3
+                }
+
+                // Bounds check for 節氣表 array
+                if termNameIndex >= 0 && termNameIndex < 節氣表.count {
+                    aArray.append(SolarTerm(termName: 節氣表[termNameIndex], termDate: termDate))
+                } else {
+                    print("Error: Solar term index \(termNameIndex) out of bounds")
+                    aArray.append(SolarTerm(termName: "未知", termDate: termDate))
+                }
             } else {
-                aArray.append(SolarTerm(termName: 節氣表[n - 3], termDate: termDate!))
+                print("Error: Could not create date for solar term")
             }
         }
         return aArray
@@ -517,7 +612,7 @@ struct EWCalendar {
         var x = d
         var m = 1
         
-        for var j = 1; j <= 12; j++ {
+        for j in 1...12 {
             let mL = dayDifference(y, m: (j+1), d: 1) - dayDifference(y, m: j, d: 1)
             if ((x <= mL) || j == 12) {
                 m = j
@@ -554,7 +649,7 @@ struct EWCalendar {
         }
         
         var v = 0
-        for var i = 0; i <= (m - 1); i++ {
+        for i in 0...(m - 1) {
             v += monL[i]
         }
         v += d
