@@ -79,10 +79,12 @@ import UIKit
         // 刪除原藏干
         for aView in self.hiddenYearView.arrangedSubviews {
             self.hiddenYearView.removeArrangedSubview(aView)
+            aView.removeFromSuperview()
         }
         // 刪除原藏神
         for aView in self.tenGodYearView.arrangedSubviews {
             self.tenGodYearView.removeArrangedSubview(aView)
+            aView.removeFromSuperview()
         }
         // 新增藏干＆藏神
         for item in ewCalendar.年支.藏干 {
@@ -112,10 +114,12 @@ import UIKit
         // 刪除原藏干
         for aView in self.hiddenMonthView.arrangedSubviews {
             self.hiddenMonthView.removeArrangedSubview(aView)
+            aView.removeFromSuperview()
         }
         // 刪除原藏神
         for aView in self.tenGodMonthView.arrangedSubviews {
             self.tenGodMonthView.removeArrangedSubview(aView)
+            aView.removeFromSuperview()
         }
         // 新增藏干＆藏神
         for item in ewCalendar.月支.藏干 {
@@ -142,10 +146,12 @@ import UIKit
         // 刪除原藏干
         for aView in self.hiddenDayView.arrangedSubviews {
             self.hiddenDayView.removeArrangedSubview(aView)
+            aView.removeFromSuperview()
         }
         // 刪除原藏神
         for aView in self.tenGodDayView.arrangedSubviews {
             self.tenGodDayView.removeArrangedSubview(aView)
+            aView.removeFromSuperview()
         }
         // 新增藏干＆藏神
         for item in ewCalendar.日支.藏干 {
@@ -173,10 +179,12 @@ import UIKit
         // 刪除原藏干
         for aView in self.hiddenHourView.arrangedSubviews {
             self.hiddenHourView.removeArrangedSubview(aView)
+            aView.removeFromSuperview()
         }
         // 刪除原藏神
         for aView in self.tenGodHourView.arrangedSubviews {
             self.tenGodHourView.removeArrangedSubview(aView)
+            aView.removeFromSuperview()
         }
         // 新增藏干＆藏神
         for item in ewCalendar.時支.藏干 {

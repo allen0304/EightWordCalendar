@@ -27,10 +27,16 @@ class ViewController: UIViewController {
         userView.setDate(theDate)
         
         let fmt = NSDateFormatter()
-        fmt.calendar = gregorianCalendar
+        fmt.calendar = NSCalendar(calendarIdentifier: NSCalendarIdentifierGregorian)
         fmt.dateFormat = "M月d日 HH:mm"
-        label節氣1.text = ewCalendar.solarTerms[0].termName + "：" + fmt.stringFromDate(ewCalendar.solarTerms[0].termDate)
-        label節氣2.text = ewCalendar.solarTerms[1].termName + "：" + fmt.stringFromDate(ewCalendar.solarTerms[1].termDate)
+        // Safely access solarTerms array with bounds checking
+        if ewCalendar.solarTerms.count >= 2 {
+            label節氣1.text = ewCalendar.solarTerms[0].termName + "：" + fmt.stringFromDate(ewCalendar.solarTerms[0].termDate)
+            label節氣2.text = ewCalendar.solarTerms[1].termName + "：" + fmt.stringFromDate(ewCalendar.solarTerms[1].termDate)
+        } else {
+            label節氣1.text = "節氣資料載入中"
+            label節氣2.text = ""
+        }
 
     }
 
